@@ -255,6 +255,7 @@ namespace Game.Entities.Characters
 			Character bartender = obj.AddComponent<Character>() as Character;
 			BartenderAI ai = obj.AddComponent<BartenderAI>();
 			ai.ReactsToCollision = true;
+			ai.MovesAsideAfterCollision = true;
 			ai.ReactsToPinchingInDoor = true;
 			Physics physics = obj.AddComponent<Physics>();
 			Sound sound = obj.AddComponent<Sound>();
