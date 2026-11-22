@@ -200,9 +200,24 @@ namespace Game.Entities.Characters.Components
 			{
 				case ObjectsCollided m: OnObjectsCollided(m); break;
 				case ReactToCollision m: OnReactToCollision(m); break;
-				case PositionChanged pc: SlideVoice(pc); break;
+				case PositionChanged m: OnPositionChanged(m); break;
 				default: base.HandleMessage(message); break;
 			}
+		}
+
+		/// <summary>
+		/// Plays the step of the NPC and lets its voice follow it.
+		/// </summary>
+		protected virtual void OnPositionChanged(PositionChanged message)
+		{
+			SlideVoice(message);
+			if (message.Silently)
+				return;
+
+			Vector2 position = message.TargetPosition.Center;
+			ObstacleType obstacle = message.Obstacle;
+			PlayStep(position, obstacle);
+			RegisterStep(message.StepDuration, () => PlayStep(position, obstacle));
 		}
 
 		protected virtual void OnReactToCollision(ReactToCollision message)

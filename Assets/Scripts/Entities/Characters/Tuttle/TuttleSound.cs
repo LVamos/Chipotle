@@ -1,9 +1,5 @@
 ﻿using Game.Entities.Characters.Components;
 using Game.Messaging.Commands.Characters;
-using Game.Messaging.Events.Movement;
-using Game.Terrain;
-
-using UnityEngine;
 
 using Message = Game.Messaging.Message;
 
@@ -37,7 +33,6 @@ namespace Game.Entities.Characters.Tuttle
 			switch (message)
 			{
 				case ReactToPinchingInDoor r: OnReactToPinchingInDoor(r); break;
-				case PositionChanged pc: OnPositionChanged(pc); break;
 				default: base.HandleMessage(message); break;
 			}
 		}
@@ -48,21 +43,5 @@ namespace Game.Entities.Characters.Tuttle
 		/// <param name="message">The message to be processed</param>
 		protected void OnReactToPinchingInDoor(ReactToPinchingInDoor message)
 			=> PlayVoice(_doorPinchSound);
-
-		/// <summary>
-		/// Processes the message.
-		/// </summary>
-		/// <param name="message">The message to be processed</param>
-		private void OnPositionChanged(PositionChanged message)
-		{
-			if (message.Silently)
-				return;
-
-			Vector2 position = message.TargetPosition.Center;
-			ObstacleType obstacle = message.Obstacle;
-			PlayStep(position, obstacle);
-			RegisterStep(message.StepDuration, () => PlayStep(position, obstacle));
-			SlideVoice(message);
-		}
 	}
 }

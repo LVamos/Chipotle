@@ -583,8 +583,6 @@ namespace Game.Entities.Characters.Chipotle.SoundComponent
 		/// <param name="m">The message to be handled</param>
 		protected override void HandleMessage(Message message)
 		{
-			base.HandleMessage(message);
-
 			switch (message)
 			{
 				case SonarToggled m: OnSonarToggled(m); break;
@@ -878,7 +876,7 @@ namespace Game.Entities.Characters.Chipotle.SoundComponent
 		/// Processes the MovementDone message.
 		/// </summary>
 		/// <param name="message">The message to be processed</param>
-		private void OnPositionChanged(PositionChanged message)
+		protected override void OnPositionChanged(PositionChanged message)
 		{
 			if (message.Silently)
 				return;
