@@ -16,6 +16,7 @@ namespace Game
 	public static class Settings
 	{
 		public static float CharacterVolume = 0.5f;
+		public static float WalkVolume = 1;
 		public static float AmbientVolume = 0.4f;
 		public static float DefaultMasterVolume = 1;
 		public static int OverOpenDoorLowPass = 2000;

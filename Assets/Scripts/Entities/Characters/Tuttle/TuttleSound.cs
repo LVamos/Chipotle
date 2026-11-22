@@ -7,13 +7,5 @@ namespace Game.Entities.Characters.Tuttle
 	/// </summary>
 	public class TuttleSound : Sound
 	{
-		/// <summary>
-		/// Constructor
-		/// </summary>
-		public override void Initialize()
-		{
-			base.Initialize();
-			_walkVolume = .2f;
-		}
 	}
 }

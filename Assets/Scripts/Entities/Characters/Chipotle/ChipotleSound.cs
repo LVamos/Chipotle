@@ -320,7 +320,7 @@ namespace Game.Entities.Characters.Chipotle.SoundComponent
 				Rectangle temp = Rectangle.FromCenter(position, size, size);
 				Vector2 tempPoint = temp.GetClosestPoint(Owner.Center);
 				Vector3 finalPosition = tempPoint.ToVector3(1);
-				Sounds.Play(sound, finalPosition, _walkVolume);
+				Sounds.Play(sound, finalPosition, Settings.WalkVolume);
 			}
 			AnnounceWall(position);
 		}
@@ -382,7 +382,7 @@ namespace Game.Entities.Characters.Chipotle.SoundComponent
 			footStep.loop = false;
 			var withLeadIn = AddLeadIn(clip);
 			footStep.clip = withLeadIn.Clip;
-			footStep.volume = _walkVolume;
+			footStep.volume = Settings.WalkVolume;
 			footStep.PlayScheduled(Math.Max(start - withLeadIn.LeadIn, AudioSettings.dspTime + StepSoundMinLead));
 		}
 

@@ -27,7 +27,6 @@ namespace Game.Entities.Characters.Components
 
 			base.Restore(data);
 			_announceWalls = data.AnnounceWalls;
-			_walkVolume = data.WalkVolume;
 			if (data.CollisionVoice != null)
 				CollisionVoice = data.CollisionVoice;
 			if (data.DoorPinchVoice != null)
@@ -38,7 +37,6 @@ namespace Game.Entities.Characters.Components
 		{
 			var save = base.Export().ToSoundSave();
 			save.AnnounceWalls = _announceWalls;
-			save.WalkVolume = _walkVolume;
 			save.CollisionVoice = CollisionVoice;
 			save.DoorPinchVoice = DoorPinchVoice;
 			return save;
@@ -73,10 +71,6 @@ namespace Game.Entities.Characters.Components
 			}
 		}
 
-		/// <summary>
-		/// Volume for foot steps
-		/// </summary>
-		protected float _walkVolume = .5f;
 		protected bool _announceWalls;
 
 		/// <summary>
@@ -125,11 +119,11 @@ namespace Game.Entities.Characters.Components
 			AudioSource source = null;
 
 			// Set attenuation parameters
-			float volume = _walkVolume;
+			float volume = Settings.WalkVolume;
 			Vector3 position3d = position.ToVector3(Settings.FootStepHeight);
 			if (obstacle is not ObstacleType.None and not ObstacleType.IndirectPath)
 			{
-				volume = Sounds.GetVolumeByObstacle(obstacle, _walkVolume, _walkVolume * 2);
+				volume = Sounds.GetVolumeByObstacle(obstacle, Settings.WalkVolume, Settings.WalkVolume * 2);
 				source = Sounds.Play(sound, position3d, volume);
 				Sounds.SetLowPass(source, obstacle);
 			}
