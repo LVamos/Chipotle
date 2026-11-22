@@ -107,7 +107,30 @@ namespace Game
 		}
 
 		public static void CreateNamedSave()
-			=> WindowHandler.InputBox("Název sejvu", "Uložit hru", string.Empty, SaveNamed);
+		{
+			List<string> saves = Directory.Exists(MainScript.PredefinedSavesPath)
+				? Directory.GetDirectories(MainScript.PredefinedSavesPath).ToList()
+				: new();
+
+			List<List<string>> items = saves.Select(s => new List<string> { Path.GetFileName(s) }).ToList();
+			items.Add(new() { "Nový sejv" });
+
+			WindowHandler.Menu(new(
+				items,
+				"Kam chceš uložit hru?",
+				menuClosed: index => OnSaveSelected(saves, index),
+				deleteItem: index => index < saves.Count && DeleteSave(saves, index)));
+		}
+
+		private static void OnSaveSelected(List<string> saves, int index)
+		{
+			if (index == -1)
+				ScreenReader.Speak("Tak nic");
+			else if (index == saves.Count)
+				WindowHandler.InputBox("Název sejvu", "Uložit hru", string.Empty, SaveNamed);
+			else
+				SaveNamed(Path.GetFileName(saves[index]));
+		}
 
 		private static void SaveNamed(string name)
 		{
