@@ -57,9 +57,11 @@ namespace Game.Entities.Characters
 
 			CarsonAI ai = obj.AddComponent<CarsonAI>();
 			ai.ReactsToCollision = true;
+			ai.ReactsToPinchingInDoor = true;
 			Physics physics = obj.AddComponent<Physics>();
 			Sound sound = obj.AddComponent<Sound>();
-			sound._collisionVoice = "CarsonCollision";
+			sound.CollisionVoice = "CarsonCollision";
+			sound.DoorPinchVoice = "CarsonCollision";
 
 			carson.Initialize(
 				new("Carson", "David Carson"),
@@ -118,10 +120,12 @@ namespace Game.Entities.Characters
 
 			ChristineAI ai = obj.AddComponent<ChristineAI>();
 			ai.ReactsToCollision = true;
+			ai.ReactsToPinchingInDoor = true;
 			ai.MovesAsideAfterCollision = true;
 			Physics physics = obj.AddComponent<Physics>();
 			Sound sound = obj.AddComponent<Sound>();
-			sound._collisionVoice = "ChristineCollision";
+			sound.CollisionVoice = "ChristineCollision";
+			sound.DoorPinchVoice = "ChristineCollision";
 
 			christine.Initialize(
 				new("Christine", "Christine Piercová"),
@@ -151,9 +155,11 @@ namespace Game.Entities.Characters
 
 			AI ai = obj.AddComponent<AI>();
 			ai.ReactsToCollision = true;
+			ai.ReactsToPinchingInDoor = true;
 			Physics physics = obj.AddComponent<Physics>();
 			Sound sound = obj.AddComponent<Sound>();
-			sound._collisionVoice = "MariottiCollision";
+			sound.CollisionVoice = "MariottiCollision";
+			sound.DoorPinchVoice = "MariottiCollision";
 
 			mariotti.Initialize(
 				new("Mariotti", "Paolo Mariotti"),
@@ -183,9 +189,11 @@ namespace Game.Entities.Characters
 
 			SweeneyAI ai = obj.AddComponent<SweeneyAI>();
 			ai.ReactsToCollision = true;
+			ai.ReactsToPinchingInDoor = true;
 			Physics physics = obj.AddComponent<Physics>();
 			Sound sound = obj.AddComponent<Sound>();
-			sound._collisionVoice = "SweeneyCollision";
+			sound.CollisionVoice = "SweeneyCollision";
+			sound.DoorPinchVoice = "SweeneyCollision";
 			sweeney.Initialize(
 				new("Sweeney", "Derreck Sweeney"),
 				"Sweeney",
@@ -214,10 +222,12 @@ namespace Game.Entities.Characters
 
 			TuttleAI ai = obj.AddComponent<TuttleAI>();
 			ai.ReactsToCollision = true;
+			ai.ReactsToPinchingInDoor = true;
 			ai.MovesAsideAfterCollision = true;
 			Physics physics = obj.AddComponent<Physics>();
 			TuttleSound sound = obj.AddComponent<TuttleSound>();
-			sound._collisionVoice = "TuttleCollision";
+			sound.CollisionVoice = "TuttleCollision";
+			sound.DoorPinchVoice = "TuttleCollision";
 			tuttle.Initialize(
 				new("Tuttle", "parťák"),
 				"Tuttle",
@@ -245,9 +255,11 @@ namespace Game.Entities.Characters
 			Character bartender = obj.AddComponent<Character>() as Character;
 			BartenderAI ai = obj.AddComponent<BartenderAI>();
 			ai.ReactsToCollision = true;
+			ai.ReactsToPinchingInDoor = true;
 			Physics physics = obj.AddComponent<Physics>();
 			Sound sound = obj.AddComponent<Sound>();
-			sound._collisionVoice = "BartenderCollision";
+			sound.CollisionVoice = "BartenderCollision";
+			sound.DoorPinchVoice = "BartenderCollision";
 			bartender.Initialize(
 				new("Bartender", "pingl"),
 				"Bartender",

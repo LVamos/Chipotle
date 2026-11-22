@@ -203,6 +203,7 @@ namespace Game.Mapping.Saves
 			target.State = source.State;
 			target.MovesAsideAfterCollision = source.MovesAsideAfterCollision;
 			target.ReactsToCollision = source.ReactsToCollision;
+			target.ReactsToPinchingInDoor = source.ReactsToPinchingInDoor;
 		}
 
 		private static void MapPhysicsSave(PhysicsSave source, PhysicsSave target)

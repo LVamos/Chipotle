@@ -101,7 +101,6 @@ namespace Game.Entities.Characters.Tuttle
 		{
 			switch (message)
 			{
-				case PinchedInDoor h: OnPinchedInDoor(h); break;
 				case StateChanged tsc: OnCharacterStateChanged(tsc); break;
 				case ChipotlesCarMoved ccm: OnChipotlesCarMoved(ccm); break;
 				case CutsceneEnded ce: OnCutsceneEnded(ce); break;
@@ -109,16 +108,6 @@ namespace Game.Entities.Characters.Tuttle
 				case CharacterCameToZone le: OnZoneEntered(le); break;
 				default: base.HandleMessage(message); break;
 			}
-		}
-
-		/// <summary>
-		/// Handles the HitByDoor message.
-		/// </summary>
-		/// <param name="message">The message to be processed</param>
-		private void OnPinchedInDoor(PinchedInDoor message)
-		{
-			InnerMessage(new ReactToPinchingInDoor(this, message.Entity));
-			GoNear(_player.Area.Value, _minPlayerDistance, _maxPlayerDistance, true);
 		}
 
 		/// <summary>

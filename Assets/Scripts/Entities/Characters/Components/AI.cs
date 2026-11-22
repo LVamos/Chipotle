@@ -38,6 +38,8 @@ namespace Game.Entities.Characters.Components
 				MovesAsideAfterCollision = data.MovesAsideAfterCollision.Value;
 			if (data.ReactsToCollision.HasValue)
 				ReactsToCollision = data.ReactsToCollision.Value;
+			if (data.ReactsToPinchingInDoor.HasValue)
+				ReactsToPinchingInDoor = data.ReactsToPinchingInDoor.Value;
 		}
 
 		public override ComponentSave Export()
@@ -50,6 +52,7 @@ namespace Game.Entities.Characters.Components
 			save.State = _state;
 			save.MovesAsideAfterCollision = MovesAsideAfterCollision;
 			save.ReactsToCollision = ReactsToCollision;
+			save.ReactsToPinchingInDoor = ReactsToPinchingInDoor;
 
 			return save;
 		}
@@ -89,6 +92,11 @@ namespace Game.Entities.Characters.Components
 		public bool ReactsToCollision { get; set; }
 
 		/// <summary>
+		/// Whether the NPC answers with its voice when another character pinches it in a door.
+		/// </summary>
+		public bool ReactsToPinchingInDoor { get; set; }
+
+		/// <summary>
 		/// Shortest time between two reactions to the player bumping into the NPC, in milliseconds; the length of the last collision voice.
 		/// </summary>
 		private int _collisionInterval = _defaultCollisionInterval;
@@ -108,6 +116,7 @@ namespace Game.Entities.Characters.Components
 			switch (message)
 			{
 				case ObjectsCollided m: OnObjectsCollided(m); break;
+				case PinchedInDoor m: OnPinchedInDoor(m); break;
 				case CollisionVoicePlayed m: OnCollisionVoicePlayed(m); break;
 				default: base.HandleMessage(message); break;
 			}
@@ -130,6 +139,17 @@ namespace Game.Entities.Characters.Components
 			if (ReactsToCollision)
 				InnerMessage(new ReactToCollision(this, _player));
 			_collisionTimer = 0;
+		}
+
+		/// <summary>
+		/// Reacts to being pinched in a door by another character.
+		/// </summary>
+		protected virtual void OnPinchedInDoor(PinchedInDoor message)
+		{
+			if (ReactsToPinchingInDoor)
+				InnerMessage(new ReactToPinchingInDoor(this, message.Entity));
+			if (MovesAsideAfterCollision)
+				GoNear(_player.Area.Value, _minPlayerDistanceWhenMovingAside, _maxPlayerDistanceWhenMovingAside, true);
 		}
 
 		public override void GameUpdate()

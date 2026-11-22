@@ -29,7 +29,9 @@ namespace Game.Entities.Characters.Components
 			_announceWalls = data.AnnounceWalls;
 			_walkVolume = data.WalkVolume;
 			if (data.CollisionVoice != null)
-				_collisionVoice = data.CollisionVoice;
+				CollisionVoice = data.CollisionVoice;
+			if (data.DoorPinchVoice != null)
+				DoorPinchVoice = data.DoorPinchVoice;
 		}
 
 		public override ComponentSave Export()
@@ -37,7 +39,8 @@ namespace Game.Entities.Characters.Components
 			var save = base.Export().ToSoundSave();
 			save.AnnounceWalls = _announceWalls;
 			save.WalkVolume = _walkVolume;
-			save.CollisionVoice = _collisionVoice;
+			save.CollisionVoice = CollisionVoice;
+			save.DoorPinchVoice = DoorPinchVoice;
 			return save;
 		}
 
@@ -181,7 +184,12 @@ namespace Game.Entities.Characters.Components
 		/// <summary>
 		/// Voice the NPC answers with when the player bumps into it; null for none.
 		/// </summary>
-		public string _collisionVoice { get; set; }
+		public string CollisionVoice { get; set; }
+
+		/// <summary>
+		/// Voice the NPC answers with when it gets pinched in a door; null for none.
+		/// </summary>
+		public string DoorPinchVoice { get; set; }
 
 		/// <summary>
 		/// Reacts to the player bumping into the NPC.
@@ -200,6 +208,7 @@ namespace Game.Entities.Characters.Components
 			{
 				case ObjectsCollided m: OnObjectsCollided(m); break;
 				case ReactToCollision m: OnReactToCollision(m); break;
+				case ReactToPinchingInDoor m: OnReactToPinchingInDoor(m); break;
 				case PositionChanged m: OnPositionChanged(m); break;
 				default: base.HandleMessage(message); break;
 			}
@@ -220,12 +229,18 @@ namespace Game.Entities.Characters.Components
 			RegisterStep(message.StepDuration, () => PlayStep(position, obstacle));
 		}
 
+		protected virtual void OnReactToPinchingInDoor(ReactToPinchingInDoor message)
+		{
+			if (!string.IsNullOrEmpty(DoorPinchVoice))
+				PlayVoice(DoorPinchVoice);
+		}
+
 		protected virtual void OnReactToCollision(ReactToCollision message)
 		{
-			if (string.IsNullOrEmpty(_collisionVoice))
+			if (string.IsNullOrEmpty(CollisionVoice))
 				return;
 
-			PlayVoice(_collisionVoice);
+			PlayVoice(CollisionVoice);
 			if (_voice != null && _voice.clip != null)
 				InnerMessage(new CollisionVoicePlayed(this, Mathf.CeilToInt(_voice.clip.length * 1000)));
 		}

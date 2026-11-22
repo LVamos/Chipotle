@@ -10,5 +10,8 @@ namespace Game.Serialization.Protobuf.Snapshots.Characters
 
 		[ProtoMember(100)]
 		public string CollisionVoice { get; set; }
+
+		[ProtoMember(101)]
+		public string DoorPinchVoice { get; set; }
 	}
 }

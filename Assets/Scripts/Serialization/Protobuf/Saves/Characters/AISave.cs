@@ -23,5 +23,8 @@ namespace Game.Serialization.Protobuf.Snapshots.Characters
 
 		[ProtoMember(101)]
 		public bool? ReactsToCollision { get; set; }
+
+		[ProtoMember(102)]
+		public bool? ReactsToPinchingInDoor { get; set; }
 	}
 }
