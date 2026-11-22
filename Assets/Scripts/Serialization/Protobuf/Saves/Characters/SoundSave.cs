@@ -7,5 +7,8 @@ namespace Game.Serialization.Protobuf.Snapshots.Characters
 	{
 		public bool AnnounceWalls { get; set; }
 		public float WalkVolume { get; set; }
+
+		[ProtoMember(100)]
+		public string CollisionVoice { get; set; }
 	}
 }

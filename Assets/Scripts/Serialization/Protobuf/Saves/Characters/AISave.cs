@@ -17,5 +17,11 @@ namespace Game.Serialization.Protobuf.Snapshots.Characters
 		public float MaxObjectDistance { get; set; }
 		public float MinObjectDistance { get; set; }
 		public CharacterState State { get; set; }
+
+		[ProtoMember(100)]
+		public bool? MovesAsideAfterCollision { get; set; }
+
+		[ProtoMember(101)]
+		public bool? ReactsToCollision { get; set; }
 	}
 }

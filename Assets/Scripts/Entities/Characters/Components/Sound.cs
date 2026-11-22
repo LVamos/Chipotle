@@ -1,7 +1,8 @@
-﻿using Game;
-
-using Game.Audio;
+﻿using Game.Audio;
 using Game.Mapping.Saves;
+using Game.Messaging;
+using Game.Messaging.Commands.Characters;
+using Game.Messaging.Events.Movement;
 using Game.Serialization.Protobuf.Snapshots.Characters;
 using Game.Terrain;
 
@@ -15,8 +16,6 @@ namespace Game.Entities.Characters.Components
 	/// <summary>
 	/// Controls the sound output of an NPC.
 	/// </summary>
-
-
 	public class Sound : CharacterComponent
 	{
 		public override void Restore(ComponentSave save)
@@ -27,6 +26,8 @@ namespace Game.Entities.Characters.Components
 			base.Restore(data);
 			_announceWalls = data.AnnounceWalls;
 			_walkVolume = data.WalkVolume;
+			if (data.CollisionVoice != null)
+				_collisionVoice = data.CollisionVoice;
 		}
 
 		public override ComponentSave Export()
@@ -34,13 +35,9 @@ namespace Game.Entities.Characters.Components
 			var save = base.Export().ToSoundSave();
 			save.AnnounceWalls = _announceWalls;
 			save.WalkVolume = _walkVolume;
+			save.CollisionVoice = _collisionVoice;
 			return save;
 		}
-
-		/// <summary>
-		/// Default voluem of sound output.
-		/// </summary>
-		protected const float _defaultVolume = 1;
 
 		/// <summary>
 		/// Adjusts the volume of an audio source over a specified duration to a target volume.
@@ -177,6 +174,74 @@ namespace Game.Entities.Characters.Components
 			_stepsInWalk = 0;
 			_lastStepTime = float.NegativeInfinity;
 			playClosingStep();
+		}
+
+		/// <summary>
+		/// Voice the NPC answers with when the player bumps into it; null for none.
+		/// </summary>
+		public string _collisionVoice { get; set; }
+
+		protected override void HandleMessage(Message message)
+		{
+			switch (message)
+			{
+				case ReactToCollision m: OnReactToCollision(m); break;
+				case PositionChanged pc: SlideVoice(pc); break;
+				default: base.HandleMessage(message); break;
+			}
+		}
+
+		protected virtual void OnReactToCollision(ReactToCollision message)
+		{
+			Sounds.Play("movcrashdefault", transform.position, Settings.CharacterVolume);
+			if (!string.IsNullOrEmpty(_collisionVoice))
+				PlayVoice(_collisionVoice);
+		}
+
+		/// <summary>
+		/// Speech of the NPC; it moves with the NPC when it walks.
+		/// </summary>
+		private AudioSource _voice;
+
+		private Vector3 _voiceSlideSource, _voiceSlideTarget;
+
+		/// <summary>
+		/// Time elapsed since the voice slide started, in seconds; negative when no slide is running.
+		/// </summary>
+		private float _voiceSlideTime = -1;
+
+		/// <summary>
+		/// How long the voice takes to slide from one step to the next, in seconds.
+		/// </summary>
+		private const float _voiceSlideDuration = .5f;
+
+		protected void PlayVoice(string sound)
+			=> _voice = Sounds.Play(sound, transform.position, Settings.CharacterVolume);
+
+		/// <summary>
+		/// Lets the voice of the NPC follow its step.
+		/// </summary>
+		protected void SlideVoice(PositionChanged message)
+		{
+			if (_voice == null || !_voice.isPlaying || message.SourcePosition == null)
+				return;
+
+			float height = transform.localScale.y;
+			_voiceSlideSource = message.SourcePosition.Value.Center.ToVector3(height);
+			_voiceSlideTarget = message.TargetPosition.Center.ToVector3(height);
+			_voiceSlideTime = 0;
+		}
+
+		public override void GameUpdate()
+		{
+			base.GameUpdate();
+			if (_voiceSlideTime < 0 || _voice == null || !_voice.isPlaying)
+				return;
+
+			_voiceSlideTime += Time.deltaTime;
+			_voice.transform.position = Vector3.Lerp(_voiceSlideSource, _voiceSlideTarget, _voiceSlideTime / _voiceSlideDuration);
+			if (_voiceSlideTime >= _voiceSlideDuration)
+				_voiceSlideTime = -1;
 		}
 
 		protected void AnnounceWall(Vector2 position)

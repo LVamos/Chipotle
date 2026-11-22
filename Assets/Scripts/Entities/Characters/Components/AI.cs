@@ -3,7 +3,9 @@
 using Game.Mapping.Saves;
 using Game.Messaging.Commands.Characters;
 using Game.Messaging.Commands.Movement;
+using Game.Messaging;
 using Game.Messaging.Events.Characters;
+using Game.Messaging.Events.Physics;
 using Game.Serialization.Protobuf.Snapshots.Characters;
 
 using System;
@@ -32,6 +34,10 @@ namespace Game.Entities.Characters.Components
 			_maxObjectDistance = data.MaxObjectDistance;
 			_minObjectDistance = data.MinObjectDistance;
 			_state = data.State;
+			if (data.MovesAsideAfterCollision.HasValue)
+				MovesAsideAfterCollision = data.MovesAsideAfterCollision.Value;
+			if (data.ReactsToCollision.HasValue)
+				ReactsToCollision = data.ReactsToCollision.Value;
 		}
 
 		public override ComponentSave Export()
@@ -42,6 +48,8 @@ namespace Game.Entities.Characters.Components
 			save.MaxObjectDistance = _maxObjectDistance;
 			save.MinObjectDistance = _minObjectDistance;
 			save.State = _state;
+			save.MovesAsideAfterCollision = MovesAsideAfterCollision;
+			save.ReactsToCollision = ReactsToCollision;
 
 			return save;
 		}
@@ -69,6 +77,60 @@ namespace Game.Entities.Characters.Components
 		/// </summary>
 
 		protected Character _player => World.Player;
+
+		/// <summary>
+		/// Whether the NPC steps aside when the player bumps into it.
+		/// </summary>
+		public bool MovesAsideAfterCollision { get; set; }
+
+		/// <summary>
+		/// Whether the NPC answers with its voice when the player bumps into it.
+		/// </summary>
+		public bool ReactsToCollision { get; set; }
+
+		/// <summary>
+		/// Shortest time between two reactions to the player bumping into the NPC, in milliseconds.
+		/// </summary>
+		private const int _collisionInterval = 2000;
+
+		/// <summary>
+		/// Milliseconds since the last reaction to a collision.
+		/// </summary>
+		private int _collisionTimer = _collisionInterval;
+
+		private const float _minPlayerDistanceWhenMovingAside = 2;
+		private const float _maxPlayerDistanceWhenMovingAside = 4;
+
+		protected override void HandleMessage(Message message)
+		{
+			switch (message)
+			{
+				case ObjectsCollided m: OnObjectsCollided(m); break;
+				default: base.HandleMessage(message); break;
+			}
+		}
+
+		/// <summary>
+		/// Reacts to the player bumping into the NPC.
+		/// </summary>
+		protected virtual void OnObjectsCollided(ObjectsCollided message)
+		{
+			if (message.Sender != _player || _collisionTimer < _collisionInterval)
+				return;
+
+			if (MovesAsideAfterCollision)
+				GoNear(_player.Area.Value, _minPlayerDistanceWhenMovingAside, _maxPlayerDistanceWhenMovingAside, true);
+			if (ReactsToCollision)
+				InnerMessage(new ReactToCollision(this, _player));
+			_collisionTimer = 0;
+		}
+
+		public override void GameUpdate()
+		{
+			base.GameUpdate();
+			if (_collisionTimer < _collisionInterval)
+				_collisionTimer += World.DeltaTime;
+		}
 
 		protected Vector2[] FindFreePlacementsAroundArea(Rectangle area, float minDistance, float maxDistance, bool sameZone = true)
 		{

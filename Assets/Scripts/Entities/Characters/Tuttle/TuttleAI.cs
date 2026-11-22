@@ -32,7 +32,6 @@ namespace Game.Entities.Characters.Tuttle
 				return;
 
 			base.Restore(data);
-			_collisionInterval = data.CollisionInterval;
 			_goToPoolWhenPositionSet = data.GoToPoolWhenPositionSet;
 			_playerWasByPool = data.PlayerWasByPool;
 			_carTargetZone = data.CarTargetZone != null ? World.GetZone(data.CarTargetZone) : null;
@@ -42,7 +41,6 @@ namespace Game.Entities.Characters.Tuttle
 		{
 			var save = (base.Export() as AISave).ToTuttleAISave();
 
-			save.CollisionInterval = _collisionInterval;
 			save.GoToPoolWhenPositionSet = _goToPoolWhenPositionSet;
 			save.PlayerWasByPool = _playerWasByPool;
 			save.CarTargetZone = _carTargetZone?.Name?.Inner;
@@ -51,16 +49,6 @@ namespace Game.Entities.Characters.Tuttle
 		}
 
 		public override void Initialize() => transform.localScale = new(.4f, 1.7f, .4f);
-
-		/// <summary>
-		/// Timer that prevents repetetive collisions. Counts milliseconds.
-		/// </summary>
-		protected int _collisionTimer;
-
-		/// <summary>
-		/// Time limit between collisions (in milliseconds).
-		/// </summary>
-		protected int _collisionInterval = 2000;
 
 		/// <summary>
 		/// Specifies the minimum allowed distance from the Detective Chipotle NPC.
@@ -76,8 +64,6 @@ namespace Game.Entities.Characters.Tuttle
 		private const int _minDistanceToCar = 1;
 		private const int _maxDistanceToCar = 2;
 		private const int _maxDistanceToCarForTuttle = 5;
-		private const float _minPlayerDistanceWhenMovingAside = 2;
-		private const int _maxPlayerDistanceWhenMovingAside = 4;
 
 		/// <summary>
 		/// Specifies if the NPC is just moving to another zone with the Chipotle's car.
@@ -117,7 +103,6 @@ namespace Game.Entities.Characters.Tuttle
 		{
 			switch (message)
 			{
-				case ObjectsCollided m: OnObjectsCollided(m); break;
 				case PinchedInDoor h: OnPinchedInDoor(h); break;
 				case StateChanged tsc: OnCharacterStateChanged(tsc); break;
 				case ChipotlesCarMoved ccm: OnChipotlesCarMoved(ccm); break;
@@ -126,21 +111,6 @@ namespace Game.Entities.Characters.Tuttle
 				case CharacterCameToZone le: OnZoneEntered(le); break;
 				default: base.HandleMessage(message); break;
 			}
-		}
-
-		/// <summary>
-		/// Handles the Objectscolided message.
-		/// </summary>
-		/// <param name="message">The message to be handled</param>
-		protected void OnObjectsCollided(ObjectsCollided message)
-		{
-			if (message.Sender != _player || message.Sender == _player && _collisionTimer < _collisionInterval)
-				return;
-
-			// Walk to the side a bit.
-			GoNear(_player.Area.Value, _minPlayerDistanceWhenMovingAside, _maxPlayerDistanceWhenMovingAside, true);
-			InnerMessage(new ReactToCollision(this, _player));
-			_collisionTimer = 0;
 		}
 
 		/// <summary>
@@ -332,16 +302,6 @@ namespace Game.Entities.Characters.Tuttle
 			TryGoToPool();
 			WatchCar();
 			WaitForPlayer();
-			WatchTimers();
-		}
-
-		/// <summary>
-		/// Watches and sets timers.
-		/// </summary>
-		protected void WatchTimers()
-		{
-			if (_collisionTimer < _collisionInterval)
-				_collisionTimer += World.DeltaTime;
 		}
 
 		/// <summary>

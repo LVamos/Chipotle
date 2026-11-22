@@ -201,6 +201,8 @@ namespace Game.Mapping.Saves
 			target.MaxObjectDistance = source.MaxObjectDistance;
 			target.MinObjectDistance = source.MinObjectDistance;
 			target.State = source.State;
+			target.MovesAsideAfterCollision = source.MovesAsideAfterCollision;
+			target.ReactsToCollision = source.ReactsToCollision;
 		}
 
 		private static void MapPhysicsSave(PhysicsSave source, PhysicsSave target)
