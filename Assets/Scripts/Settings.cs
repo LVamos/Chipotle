@@ -17,6 +17,11 @@ namespace Game
 	{
 		public static float CharacterVolume = 0.5f;
 		public static float WalkVolume = 1;
+
+		/// <summary>
+		/// Farthest distance from the player at which steps of other characters are played, in meters.
+		/// </summary>
+		public static float MaxStepDistance = 50;
 		public static float AmbientVolume = 0.4f;
 		public static float DefaultMasterVolume = 1;
 		public static int OverOpenDoorLowPass = 2000;

@@ -95,6 +95,9 @@ namespace Game.Entities.Characters.Components
 			return string.Join(string.Empty, stringList);
 		}
 
+		private static bool TooFarFromPlayer(Vector2 position)
+			=> World.Player != null && Vector2.Distance(position, World.Player.Center) > Settings.MaxStepDistance;
+
 		protected string GetStepSoundName(Vector2 position)
 		{
 			TerrainType terrain = World.Map[position].Terrain;
@@ -112,7 +115,7 @@ namespace Game.Entities.Characters.Components
 		/// <param name="obstacle">Type of an obstacle blocking the sound</param>
 		protected virtual void PlayStep(Vector2 position, ObstacleType obstacle = ObstacleType.None)
 		{
-			if (obstacle == ObstacleType.Far)
+			if (obstacle == ObstacleType.Far || TooFarFromPlayer(position))
 				return;
 
 			string sound = GetStepSoundName(position);
