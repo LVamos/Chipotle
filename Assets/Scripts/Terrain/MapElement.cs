@@ -38,7 +38,8 @@ namespace Game.Terrain
 		{
 			Initialize(
 				data.Name.ToName(),
-				data.Area != null ? data.Area.ToRectangle() : null
+				data.Area != null ? data.Area.ToRectangle() : null,
+				data.AcousticObstacle
 				);
 
 			transform.position = data.HostObjectPosition.ToVector3();
@@ -56,6 +57,7 @@ namespace Game.Terrain
 				HostObjectPosition = transform.position.ToVector3Save(),
 				HostObjectScale = transform.localScale.ToVector3Save(),
 				Area = Area != null ? Area.Value.ToRectangleSave() : null,
+				AcousticObstacle = AcousticObstacle,
 				Sounds = _sounds != null ? new(_sounds) : null,
 				Usable = this.Usable,
 				UsableWith = UsableWith != null ? new(UsableWith) : null

@@ -146,6 +146,7 @@ namespace Game.Mapping.Saves
 			target.Name = source.Name;
 			target.Usable = source.Usable;
 			target.UsableWith = !source.UsableWith.IsNullOrEmpty() ? new(source.UsableWith) : null;
+			target.AcousticObstacle = source.AcousticObstacle;
 		}
 
 		private static void MapPassageSave(PassageSave source, PassageSave target)

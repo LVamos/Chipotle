@@ -22,5 +22,8 @@ namespace Game.Serialization.Protobuf.Snapshots
 		public NameSave Name { get; set; }
 		public bool Usable { get; set; }
 		public List<string> UsableWith { get; set; }
+
+		[ProtoMember(110)]
+		public bool AcousticObstacle { get; set; }
 	}
 }

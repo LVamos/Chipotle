@@ -186,7 +186,8 @@ save.StopWhenPlayerMoves,
 save.QuickActionsAllowed,
 save.PickingSound,
 save.PlacingSound,
-save.UsableWith
+save.UsableWith,
+save.AcousticObstacle
 				);
 
 			HeldBy = save.HeldBy != null ? World.GetCharacter(save.HeldBy) : null;
