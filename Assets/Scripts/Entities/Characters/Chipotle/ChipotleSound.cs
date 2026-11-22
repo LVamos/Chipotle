@@ -892,7 +892,7 @@ namespace Game.Entities.Characters.Chipotle.SoundComponent
 		/// Processes the ObjectsCollided message.
 		/// </summary>
 		/// <param name="message">The message to be processed</param>
-		private void OnObjectsCollided(ObjectsCollided message)
+		protected override void OnObjectsCollided(ObjectsCollided message)
 		{
 			if (message.Object is Item i && i.Passable)
 				return;

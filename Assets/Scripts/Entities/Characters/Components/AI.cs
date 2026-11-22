@@ -1,9 +1,9 @@
 ﻿using Assets.Scripts.Spatial;
 
 using Game.Mapping.Saves;
+using Game.Messaging;
 using Game.Messaging.Commands.Characters;
 using Game.Messaging.Commands.Movement;
-using Game.Messaging;
 using Game.Messaging.Events.Characters;
 using Game.Messaging.Events.Physics;
 using Game.Serialization.Protobuf.Snapshots.Characters;
@@ -89,14 +89,16 @@ namespace Game.Entities.Characters.Components
 		public bool ReactsToCollision { get; set; }
 
 		/// <summary>
-		/// Shortest time between two reactions to the player bumping into the NPC, in milliseconds.
+		/// Shortest time between two reactions to the player bumping into the NPC, in milliseconds; the length of the last collision voice.
 		/// </summary>
-		private const int _collisionInterval = 2000;
+		private int _collisionInterval = _defaultCollisionInterval;
+
+		private const int _defaultCollisionInterval = 2000;
 
 		/// <summary>
 		/// Milliseconds since the last reaction to a collision.
 		/// </summary>
-		private int _collisionTimer = _collisionInterval;
+		private int _collisionTimer = int.MaxValue;
 
 		private const float _minPlayerDistanceWhenMovingAside = 2;
 		private const float _maxPlayerDistanceWhenMovingAside = 4;
@@ -106,9 +108,13 @@ namespace Game.Entities.Characters.Components
 			switch (message)
 			{
 				case ObjectsCollided m: OnObjectsCollided(m); break;
+				case CollisionVoicePlayed m: OnCollisionVoicePlayed(m); break;
 				default: base.HandleMessage(message); break;
 			}
 		}
+
+		private void OnCollisionVoicePlayed(CollisionVoicePlayed message)
+			=> _collisionInterval = message.Duration;
 
 		/// <summary>
 		/// Reacts to the player bumping into the NPC.
@@ -120,6 +126,7 @@ namespace Game.Entities.Characters.Components
 
 			if (MovesAsideAfterCollision)
 				GoNear(_player.Area.Value, _minPlayerDistanceWhenMovingAside, _maxPlayerDistanceWhenMovingAside, true);
+			_collisionInterval = _defaultCollisionInterval;
 			if (ReactsToCollision)
 				InnerMessage(new ReactToCollision(this, _player));
 			_collisionTimer = 0;

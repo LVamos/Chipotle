@@ -2,7 +2,9 @@
 using Game.Mapping.Saves;
 using Game.Messaging;
 using Game.Messaging.Commands.Characters;
+using Game.Messaging.Events.Characters;
 using Game.Messaging.Events.Movement;
+using Game.Messaging.Events.Physics;
 using Game.Serialization.Protobuf.Snapshots.Characters;
 using Game.Terrain;
 
@@ -181,10 +183,22 @@ namespace Game.Entities.Characters.Components
 		/// </summary>
 		public string _collisionVoice { get; set; }
 
+		/// <summary>
+		/// Reacts to the player bumping into the NPC.
+		/// </summary>
+		protected virtual void OnObjectsCollided(ObjectsCollided message)
+		{
+			if (message.Sender != World.Player)
+				return;
+
+			Sounds.Play("movcrashdefault", transform.position, Settings.CharacterVolume);
+		}
+
 		protected override void HandleMessage(Message message)
 		{
 			switch (message)
 			{
+				case ObjectsCollided m: OnObjectsCollided(m); break;
 				case ReactToCollision m: OnReactToCollision(m); break;
 				case PositionChanged pc: SlideVoice(pc); break;
 				default: base.HandleMessage(message); break;
@@ -193,9 +207,12 @@ namespace Game.Entities.Characters.Components
 
 		protected virtual void OnReactToCollision(ReactToCollision message)
 		{
-			Sounds.Play("movcrashdefault", transform.position, Settings.CharacterVolume);
-			if (!string.IsNullOrEmpty(_collisionVoice))
-				PlayVoice(_collisionVoice);
+			if (string.IsNullOrEmpty(_collisionVoice))
+				return;
+
+			PlayVoice(_collisionVoice);
+			if (_voice != null && _voice.clip != null)
+				InnerMessage(new CollisionVoicePlayed(this, Mathf.CeilToInt(_voice.clip.length * 1000)));
 		}
 
 		/// <summary>

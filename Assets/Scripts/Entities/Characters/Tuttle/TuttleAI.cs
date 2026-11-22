@@ -4,7 +4,6 @@ using Game.Messaging.Commands.Characters;
 using Game.Messaging.Commands.Movement;
 using Game.Messaging.Events.Characters;
 using Game.Messaging.Events.Movement;
-using Game.Messaging.Events.Physics;
 using Game.Messaging.Events.Sound;
 using Game.Serialization.Protobuf.Snapshots.Characters;
 using Game.Serialization.Protobuf.Snapshots.Characters.Tuttle;
@@ -68,7 +67,6 @@ namespace Game.Entities.Characters.Tuttle
 		/// <summary>
 		/// Specifies if the NPC is just moving to another zone with the Chipotle's car.
 		/// </summary>
-
 		protected Zone _carTargetZone;
 
 		/// <summary>
