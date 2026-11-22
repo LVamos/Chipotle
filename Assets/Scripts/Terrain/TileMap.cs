@@ -22,7 +22,7 @@ namespace Game.Terrain
 			foreach (XElement zone in zones)
 			{
 				Rectangle area = new(zone.Attribute("coordinates").Value);
-				int size = (int)(area.Height * 10 * area.Width * 10);
+				int size = (int)((area.Height / TileSize + 1) * (area.Width / TileSize + 1));
 				tileCount += size;
 			}
 
