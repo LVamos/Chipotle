@@ -105,11 +105,9 @@ namespace Game
 		/// <returns>The text representation of the specified distance</returns>
 		public static string GetDistanceDescription(float distance, float stepLength)
 		{
-			if (distance <= stepLength)
+			int steps = Mathf.FloorToInt(distance / stepLength + .01f);
+			if (steps <= 0)
 				return string.Empty;
-
-			// Round the distance so that its value corresponds to a multiple of 0.5.
-			int steps = (int)Mathf.Round(distance / stepLength);
 
 			// Compose output
 			if (steps == 1)
