@@ -529,27 +529,8 @@ namespace Game.Entities.Characters.Components.PhysicsComponent
 		/// Returns speed of the terrain on which the NPC stands.
 		/// </summary>
 		/// <returns></returns>
-		protected int GetTerrainSpeed() => _speeds[CurrentTile.tile.Terrain];
-
-		/// <summary>
-		/// Contains walk speed settings for particullar terrain types.
-		/// </summary>
-		protected readonly Dictionary<TerrainType, int> _speeds = new()
-		{
-			[TerrainType.Grass] = 500,
-			[TerrainType.Linoleum] = 400,
-			[TerrainType.Carpet] = 570,
-			[TerrainType.Gravel] = 523,
-			[TerrainType.Asphalt] = 440,
-			[TerrainType.Cobblestones] = 510,
-			[TerrainType.Tiles] = 400,
-			[TerrainType.Wood] = 570,
-			[TerrainType.Mud] = 740,
-			[TerrainType.Puddle] = 450,
-			[TerrainType.Concrete] = 468,
-			[TerrainType.Clay] = 460,
-			[TerrainType.Bush] = 970
-		};
+		protected int GetTerrainSpeed()
+			=> CurrentTile.tile.Terrain.GetWalkSpeed();
 
 		/// <summary>
 		/// Coordinates of the area currently occupied by the NPC
