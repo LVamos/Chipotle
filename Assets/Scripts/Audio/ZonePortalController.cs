@@ -368,8 +368,8 @@ namespace Assets.Scripts.Audio
 				}
 				else Sounds.SlideLowPass(portal, Settings.DoorOpeningOcclusionDuration, 22000, true);
 			}
-			portal.outputAudioMixerGroup = null;
-			portal.spatialize = false;
+			portal.outputAudioMixerGroup = Sounds.SpatializedGroup;
+			portal.spatialize = true;
 		}
 
 		private void SetSpatialBlend(Passage exit, AudioSource portal)
@@ -377,21 +377,13 @@ namespace Assets.Scripts.Audio
 			float oldBlend = portal.spatialBlend;
 			if (exit is Door)
 			{
-				Action action = () =>
-				{
-					if (!exit.Open)
-						Sounds.EnableSpatializer(portal);
-				};
-				Sounds.SlideSpatialBlend(portal, Settings.PortalBlendSlidingDuration, 1, action);
+				Sounds.SlideSpatialBlend(portal, Settings.PortalBlendSlidingDuration, 1, () => Sounds.EnableSpatializer(portal));
 				return;
 			}
 
 			int distance = (int)exit.Area.Value.GetDistanceFrom(World.Player.Area.Value);
 			float finalBlend = distance > 10 ? 1 : distance * .2f;
 			Sounds.SlideSpatialBlend(portal, Settings.PortalBlendSlidingDuration, finalBlend);
-
-			if (exit.Open)
-				Sounds.DisableSpatializer(portal);
 		}
 
 		private void SetVolume(Passage passage, AudioSource portal)
