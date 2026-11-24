@@ -24,6 +24,7 @@ namespace Game.Terrain
 			[TerrainType.Bush] = 970
 		};
 
-		public static int GetWalkSpeed(this TerrainType terrain) => _speeds[terrain];
+		public static int GetWalkSpeed(this TerrainType terrain)
+			=> _speeds[terrain];
 	}
 }
