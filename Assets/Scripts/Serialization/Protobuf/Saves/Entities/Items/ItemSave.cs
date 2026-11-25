@@ -1,4 +1,4 @@
-using Game.Serialization.Protobuf.Saves;
+﻿using Game.Serialization.Protobuf.Saves;
 using Game.Terrain;
 
 using ProtoBuf;
@@ -31,5 +31,8 @@ namespace Game.Serialization.Protobuf.Snapshots.Entities.Items.Items
 		public bool Passable { get; set; }
 		public bool Used { get; set; }
 		public bool UsedOnce { get; set; }
+
+		[ProtoMember(110)]
+		public string CollisionCutscene { get; set; }
 	}
 }

@@ -160,6 +160,11 @@ namespace Game.Entities.Items
 		protected string _cutscene;
 
 		/// <summary>
+		/// Cutscene played when the player bumps into the object; null for none.
+		/// </summary>
+		private string _collisionCutscene;
+
+		/// <summary>
 		/// Determines if the object shall be used just once
 		/// </summary>
 		protected bool _usableOnce;
@@ -187,7 +192,8 @@ save.QuickActionsAllowed,
 save.PickingSound,
 save.PlacingSound,
 save.UsableWith,
-save.AcousticObstacle
+save.AcousticObstacle,
+save.CollisionCutscene
 				);
 
 			HeldBy = save.HeldBy != null ? World.GetCharacter(save.HeldBy) : null;
@@ -207,6 +213,7 @@ save.AcousticObstacle
 			save.ActionSound = _sounds["action"];
 			save.LoopSound = _sounds["loop"];
 			save.Cutscene = _cutscene;
+			save.CollisionCutscene = _collisionCutscene;
 			save.UsableOnce = _usableOnce;
 			save.AudibleOverWalls = _audibleOverWalls;
 			save.StopWhenPlayerMoves = _stopWhenPlayerMoves;
@@ -242,6 +249,7 @@ save.AcousticObstacle
 		/// <param name="quickActionsAllowed">Specifies if the item can be used in rapid succession.</param>
 		/// <param name="stopWhenPlayerMoves">Specifies if an ongoing action sound stops when the player moves.</param>
 		/// <param name="volume">Specifies individual volume for sounds made by the object.</param>
+		/// <param name="collisionCutscene">Cutscene played when the player bumps into the object</param>
 		/// <remarks>
 		/// The type parameter allows assigning objects with some special behavior to proper classes.
 		/// </remarks>
@@ -265,7 +273,8 @@ save.AcousticObstacle
 			string pickingSound = null,
 			string placingSound = null,
 			List<string> usableWith = null,
-			bool acousticObstacle = false
+			bool acousticObstacle = false,
+			string collisionCutscene = null
 			)
 		{
 			base.Initialize(name, type, area, acousticObstacle);
@@ -287,6 +296,7 @@ save.AcousticObstacle
 			Passable = passable;
 			_usableOnce = usableOnce;
 			_cutscene = cutscene;
+			_collisionCutscene = collisionCutscene;
 			_audibleOverWalls = audibleOverWalls;
 			_defaultVolume = volume;
 			_stopWhenPlayerMoves = stopWhenPlayerMoves;
@@ -411,6 +421,12 @@ save.AcousticObstacle
 		protected virtual void OnObjectsCollided(ObjectsCollided message)
 		{
 			LogCollision(message.Sender as Character, message.ContactPoint);
+
+			if (message.Sender == World.Player && !string.IsNullOrEmpty(_collisionCutscene))
+			{
+				Cutscene.Play(this, _collisionCutscene);
+				return;
+			}
 
 			if (string.IsNullOrEmpty(_sounds["collision"]))
 				return;

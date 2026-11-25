@@ -173,6 +173,7 @@ namespace Game.Mapping.Saves
 			target.ActionSound = source.ActionSound;
 			target.LoopSound = source.LoopSound;
 			target.Cutscene = source.Cutscene;
+			target.CollisionCutscene = source.CollisionCutscene;
 			target.PickingSound = source.PickingSound;
 			target.PlacingSound = source.PlacingSound;
 			target.AudibleOverWalls = source.AudibleOverWalls;

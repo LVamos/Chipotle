@@ -73,6 +73,11 @@ namespace Game.Models
         public List<string> UsableWith { get; }
 
         /// <summary>
+        /// A cutscene played when the player bumps into the item.
+        /// </summary>
+        public string CollisionCutscene { get; }
+
+        /// <summary>
         /// Constructor
         /// </summary>
         /// <param name="collisionSound">Sound played on collision</param>
@@ -87,6 +92,7 @@ namespace Game.Models
         /// <param name="pickingSound">Sound played on picking</param>
         /// <param name="placingSound">Sound played on placing</param>
         /// <param name="usableWith">Names of the objects the item can be applied to</param>
+        /// <param name="collisionCutscene">A cutscene played when the player bumps into the item</param>
         public ItemCreationParameters(
             string collisionSound = null,
             string actionSound = null,
@@ -99,7 +105,8 @@ namespace Game.Models
             bool quickActionsAllowed = false,
             string pickingSound = null,
             string placingSound = null,
-            List<string> usableWith = null)
+            List<string> usableWith = null,
+            string collisionCutscene = null)
         {
             CollisionSound = collisionSound;
             ActionSound = actionSound;
@@ -113,6 +120,7 @@ namespace Game.Models
             PickingSound = pickingSound;
             PlacingSound = placingSound;
             UsableWith = usableWith;
+            CollisionCutscene = collisionCutscene;
         }
     }
 }

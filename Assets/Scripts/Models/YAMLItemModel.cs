@@ -10,6 +10,7 @@ namespace Game.Models
 		public string ActionSound { get; set; }
 		public string LoopSound { get; set; }
 		public string Cutscene { get; set; }
+		public string CollisionCutscene { get; set; }
 		public bool UsableOnce { get; set; }
 		public bool AudibleOverWalls { get; set; }
 		public float Volume { get; set; } = 1;

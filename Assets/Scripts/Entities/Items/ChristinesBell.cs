@@ -40,7 +40,8 @@ namespace Game.Entities.Items
 			string pickingSound = null,
 			string placingSound = null,
 			List<string> usableWith = null,
-			bool acousticObstacle = false
+			bool acousticObstacle = false,
+			string collisionCutscene = null
 			)
 		{
 			base.Initialize(

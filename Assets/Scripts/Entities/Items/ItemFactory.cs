@@ -131,7 +131,8 @@ namespace Game.Entities.Items
 					item.QuickActionsAllowed,
 					item.PickingSound,
 					item.PlacingSound,
-					item.UsableWith
+					item.UsableWith,
+					item.CollisionCutscene
 				);
 			}
 		}
@@ -240,7 +241,8 @@ namespace Game.Entities.Items
 			parameters.PickingSound,
 			parameters.PlacingSound,
 			parameters.UsableWith,
-			acousticObstacle
+			acousticObstacle,
+			parameters.CollisionCutscene
 		);
 				return item;
 			}
