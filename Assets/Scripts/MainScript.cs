@@ -1,4 +1,4 @@
-using Game.Audio;
+﻿using Game.Audio;
 using Game.Controls;
 using Game.Entities.Items;
 using Game.Serialization;
@@ -493,6 +493,7 @@ Application.Quit();
 			ItemFactory.Init();
 			PassageFactory.Init();
 			ZoneFactory.Init();
+			SoundEmitters.Load();
 		}
 
 		private static void AddStartup()

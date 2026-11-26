@@ -970,6 +970,7 @@ namespace Game
 			foreach (Item item in _items.Values)
 				item.Activate();
 
+			SoundEmitters.CreateAll();
 			WorldActive = true;
 		}
 

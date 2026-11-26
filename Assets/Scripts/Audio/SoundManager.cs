@@ -132,6 +132,9 @@ namespace Game.Audio
 		/// <summary>
 		/// Simulates reflections of a source that has just become 3D; sources outside the pool keep their own settings.
 		/// </summary>
+		public void Resimulate(AudioSource source)
+			=> SimulateReflections(source);
+
 		private void SimulateReflections(AudioSource source)
 		{
 			if (!source.TryGetComponent(out SteamAudioSource steam) || SpatialAudio.IsPlacedByGame(steam))
@@ -346,6 +349,7 @@ namespace Game.Audio
 			source.outputAudioMixerGroup = SpatializedGroup;
 			source.loop = loop;
 			source.dopplerLevel = 0;
+			source.pitch = 1;
 
 			SteamAudioSource steam = _soundPool.GetSteamAudio(source);
 			steam.reflections = true;

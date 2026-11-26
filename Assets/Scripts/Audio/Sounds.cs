@@ -190,6 +190,12 @@ namespace Game.Audio
 		public static void SwitchTo2d(AudioSource audioSource, bool disableLowPass, float lowPasSlidingDuration)
 			=> _soundManager.SwitchTo2d(audioSource, disableLowPass, lowPasSlidingDuration);
 
+		/// <summary>
+		/// Lets Steam Audio simulate a moved source again at its new position.
+		/// </summary>
+		public static void Resimulate(AudioSource source)
+			=> _soundManager.Resimulate(source);
+
 		public static void DisableSpatializer(AudioSource source) => _soundManager.DisableSpatializer(source);
 
 		public static void EnableSpatializer(AudioSource source) => _soundManager.EnableSpatializer(source);
