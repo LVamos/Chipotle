@@ -147,7 +147,7 @@ namespace Game.Entities.Items
 			string type = Extract("type");
 			bool decorative = Extract("decorative").ToBool();
 			bool pickable = Extract("pickable").ToBool();
-			bool passable = Extract("passable") != null;
+			bool passable = Extract("passable")?.ToBool() ?? false;
 			bool usable = Extract("usable").ToBool();
 			bool acousticObstacle = Extract("acousticObstacle").ToBool();
 
