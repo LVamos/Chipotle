@@ -179,9 +179,26 @@ namespace Game.Audio
 					.Where(f => Path.GetFileNameWithoutExtension(f).ToLower().StartsWith(shortName + " "))
 					.ToArray();
 				loaded += info.LoadClips(sounds);
+				_soundNames[shortName] = (nameParts[0], path.Replace('\\', '/').Contains("/Cut scenes/", StringComparison.OrdinalIgnoreCase));
 			}
 			return loaded;
 		}
+
+		/// <summary>
+		/// Names of the loaded sounds as written in the files, without variant numbers, and whether they are cutscenes.
+		/// </summary>
+		private static readonly Dictionary<string, (string Name, bool Cutscene)> _soundNames = new();
+
+		/// <summary>
+		/// Returns the names of the loaded sounds without variant numbers, sorted alphabetically.
+		/// </summary>
+		/// <param name="cutscenes">True for the sounds in the cutscene folder, false for the others</param>
+		public static List<string> GetSoundNames(bool cutscenes)
+			=> _soundNames.Values
+				.Where(s => s.Cutscene == cutscenes)
+				.Select(s => s.Name)
+				.OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+				.ToList();
 
 #if UNITY_EDITOR
 		private static readonly HashSet<string> _soundExtensions = new(StringComparer.OrdinalIgnoreCase) { ".wav", ".flac", ".mp3", ".ogg" };

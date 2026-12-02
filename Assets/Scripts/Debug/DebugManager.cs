@@ -450,6 +450,17 @@ namespace Game.Debug
 		[DebugCommand(DebugCommand.ResetGame, "Restartovat hru")]
 		private void ResetGame() => WindowHandler.ResetGame();
 
+		[DebugCommand(DebugCommand.ItemSoundSettings, "Zvukové nastavení objektu")]
+		private void ItemSoundSettings()
+		{
+			if (!Application.isEditor || Player == null)
+				return;
+
+			var physics = Player.GetComponent<Entities.Characters.Chipotle.ChipotlePhysics>();
+			if (physics != null)
+				UI.ItemSoundSettings.Open(physics.GetItemsBefore());
+		}
+
 		[DebugCommand(DebugCommand.RestoreStartPosition, "Obnovit výchozí startovní pozici")]
 		private void RestoreStartPosition()
 		{

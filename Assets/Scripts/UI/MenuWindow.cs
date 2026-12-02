@@ -171,7 +171,10 @@ namespace Game.UI
 			_deleteItem = parameters.DeleteItem;
 			_index = parameters.DefaultIndex;
 			_sayItemAtStartup = parameters.SayItemAtStartup;
+			_itemSelected = parameters.ItemSelected;
 		}
+
+		private Action<int> _itemSelected;
 
 		private bool _sayItemAtStartup;
 
@@ -389,6 +392,7 @@ namespace Game.UI
 
 			string text = string.Join(_divider, _items[Index]);
 			ScreenReader.Speak(text, interruptSpeech);
+			_itemSelected?.Invoke(Index);
 		}
 
 		/// <summary>

@@ -25,6 +25,7 @@
 		OpenTuttleInEditor,
 		PlaceDebugPoint,
 		JumpToDebugPoint,
-		OpenDebugMenu
+		OpenDebugMenu,
+		ItemSoundSettings
 	}
 }

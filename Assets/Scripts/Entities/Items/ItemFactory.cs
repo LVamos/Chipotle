@@ -101,6 +101,33 @@ namespace Game.Entities.Items
 		private static Dictionary<string, ItemCreationParameters> _itemParameters = new();
 
 		/// <summary>
+		/// Whether the type has its own class, which sets its sounds in code instead of the YAML file.
+		/// </summary>
+		public static bool HasOwnClass(string type) => _types.ContainsKey(type);
+
+		/// <summary>
+		/// Changes the collision sound, the collision cutscene and the volume of an item type for the items created later.
+		/// </summary>
+		public static void SetCollisionSettings(string type, string collisionSound, string collisionCutscene, float volume)
+		{
+			ItemCreationParameters p = _itemParameters.GetValueOrDefault(type) ?? new();
+			_itemParameters[type] = new(
+				collisionSound,
+				p.ActionSound,
+				p.LoopSound,
+				p.Cutscene,
+				p.UsableOnce,
+				p.AudibleOverWalls,
+				volume,
+				p.StopWhenPlayerMoves,
+				p.QuickActionsAllowed,
+				p.PickingSound,
+				p.PlacingSound,
+				p.UsableWith,
+				collisionCutscene);
+		}
+
+		/// <summary>
 		/// Loads items from a YAML file.
 		/// </summary>
 		/// <param name="fromDisk">In the editor, reads the file in Assets instead of the imported asset, so fresh edits count</param>

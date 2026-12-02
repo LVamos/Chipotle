@@ -443,6 +443,41 @@ save.CollisionCutscene
 			=> SpatialAudio.OutOfGeometry(Camera.main.transform.position, OutOfObstacle(point).ToVector3(GetSoundHeight()));
 
 		/// <summary>
+		/// Sound played when a character hits the object.
+		/// </summary>
+		public string CollisionSound => _sounds.GetValueOrDefault("collision");
+
+		/// <summary>
+		/// Cutscene played instead of the collision sound when the player hits the object.
+		/// </summary>
+		public string CollisionCutscene => _collisionCutscene;
+
+		/// <summary>
+		/// Volume of the sounds of the object.
+		/// </summary>
+		public float Volume => _defaultVolume;
+
+		/// <summary>
+		/// Changes the collision sound, the collision cutscene and the volume of the object.
+		/// </summary>
+		/// <param name="collisionSound">Sound name, or null for the default one</param>
+		/// <param name="collisionCutscene">Cutscene name, or null for none</param>
+		public void SetCollisionSettings(string collisionSound, string collisionCutscene, float volume)
+		{
+			_sounds["collision"] = collisionSound ?? (Passable ? null : Settings.DefaultCollisionSound);
+			_collisionCutscene = collisionCutscene;
+			_defaultVolume = volume;
+			if (LoopPlaying)
+				_ambientSource.volume = volume;
+		}
+
+		/// <summary>
+		/// Plays a sound where the object is nearest to the player, as a collision would.
+		/// </summary>
+		public AudioSource PlayAtPlayerSide(string soundName, float volume, bool loop = false)
+			=> Sounds.Play(soundName, SoundPosition(_area.Value.GetClosestPoint(World.Player.Center)), volume, loop);
+
+		/// <summary>
 		/// Processes the UseObject message.
 		/// </summary>
 		/// <param name="message">The message to be processed</param>

@@ -106,6 +106,12 @@ namespace Game.Entities.Characters.Chipotle
 		}
 
 		/// <summary>
+		/// Returns the objects standing before the player within reach, as exploring finds them, walls included.
+		/// </summary>
+		public List<Item> GetItemsBefore()
+			=> GetEntitiesBefore(Settings.ObjectManipulationRadius)?.OfType<Item>().ToList() ?? new();
+
+		/// <summary>
 		/// Handles a message.
 		/// </summary>
 		/// <param name="message">The message to be handled</param>

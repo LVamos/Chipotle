@@ -20,6 +20,11 @@ public class MenuParameters
 	public Func<int, bool> DeleteItem { get; }
 	public int DefaultIndex { get; }
 
+	/// <summary>
+	/// Called with the index of each item the cursor moves to.
+	/// </summary>
+	public Action<int> ItemSelected { get; }
+
 	public MenuParameters(
 		List<List<string>> items,
 		string introText = null,
@@ -36,7 +41,8 @@ public class MenuParameters
 		Action<int> menuClosed = null,
 		int defaultIndex = 0,
 		bool sayItemAtStartup = true,
-		Func<int, bool> deleteItem = null
+		Func<int, bool> deleteItem = null,
+		Action<int> itemSelected = null
 		)
 	{
 		Items = items;
@@ -55,5 +61,6 @@ public class MenuParameters
 		DefaultIndex = defaultIndex;
 		SayItemAtStartup = sayItemAtStartup;
 		DeleteItem = deleteItem;
+		ItemSelected = itemSelected;
 	}
 }
