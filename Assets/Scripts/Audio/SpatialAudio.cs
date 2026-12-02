@@ -146,6 +146,16 @@ namespace Game.Audio
 		private static readonly float[] _pathOutputs = new float[7];
 
 		/// <summary>
+		/// Mutes the paths of all sources until Steam Audio changes them for the new place of the listener.
+		/// </summary>
+		/// <remarks>The paths are checked only after a simulation; a few frames after a jump they would still carry the sound from the place the listener left.</remarks>
+		public static void InvalidatePaths()
+		{
+			foreach (SimulatedPath path in _paths.Values)
+				path.Valid = false;
+		}
+
+		/// <summary>
 		/// A path counts once Steam Audio changed it, and only as long as it changes whenever the listener moves.
 		/// It starts at the probe nearest to the source, so it stays the same while the source moves within a few meters.
 		/// </summary>

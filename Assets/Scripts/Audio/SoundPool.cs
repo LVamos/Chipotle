@@ -219,6 +219,7 @@ namespace Assets.Scripts.Audio
 		private void OnListenerJumped()
 		{
 			SpatialAudio.RestartSimulations();
+			SpatialAudio.InvalidatePaths();
 
 			foreach (AudioSource source in _playingSources.Where(s => s.loop && _steamSources[s].reflections))
 			{
