@@ -420,6 +420,7 @@ public static class AcousticGeometryBuilder
 			return;
 		}
 
+		Log("Stavím geometrii");
 		CreateMaterials();
 		_unknownTypes = new();
 		_boxCount = 0;
@@ -444,7 +445,7 @@ public static class AcousticGeometryBuilder
 		Export();
 		if (_unknownTypes.Count > 0)
 			Debug.Log("Typy překážek bez pravidla: " + string.Join(", ", _unknownTypes));
-		Log($"Akustická geometrie postavena, {_boxCount} kvádrů");
+		Log($"Hotovo, {_boxCount} kvádrů");
 
 		BakePathing(staticMesh.asset, passages);
 	}
@@ -595,7 +596,7 @@ public static class AcousticGeometryBuilder
 		EditorApplication.update -= WaitForPathing;
 		SaveScene();
 		SteamAudioProbeBatch batch = UnityEngine.Object.FindAnyObjectByType<SteamAudioProbeBatch>();
-		Log(batch != null && batch.GetNumLayers() > 0 ? "Cesty zvuku upečeny" : "Cesty zvuku se nepodařilo upéct");
+		Log(batch != null && batch.GetNumLayers() > 0 ? "Hotovo" : "Cesty zvuku se nepodařilo upéct");
 	}
 
 	/// <summary>
@@ -931,7 +932,7 @@ public static class AcousticGeometryBuilder
 
 	private static void Log(string message)
 	{
-		ScreenReader.Speak(message);
+		ScreenReader.Speak(message, false);
 		FileLogger.LogMessage(message);
 	}
 }

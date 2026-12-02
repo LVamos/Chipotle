@@ -1,5 +1,4 @@
 using Assets.Editor;
-using Assets.Scripts;
 
 using Game;
 using Game.Entities.Items;
@@ -95,6 +94,8 @@ public static class sceneSetup
 
 	public static void LoadMap()
 	{
+		Log("Naèítám mapu");
+
 		YamlHelper.Initialize();
 		XDocument document = null;
 		try
@@ -131,7 +132,7 @@ public static class sceneSetup
 		{
 			Log("Chyba pøi naèítání prùchodù");
 		}
-		Log("Scéna pøipravena");
+		Log("Hotovo");
 	}
 
 	private static void LoadPassages(XElement root)
@@ -206,6 +207,21 @@ public static class sceneSetup
 	}
 
 	/// <summary>
+	/// Loads the localities, objects and passages from the map again, without the rest of the scene preparation.
+	/// </summary>
+	[MenuItem("Tools/Naèti mapu %#M")]
+	private static void ReloadMap()
+	{
+		foreach (GameObject obj in SceneManager.GetActiveScene().GetRootGameObjects())
+		{
+			if (obj.CompareTag("Locality") || obj.CompareTag("Item") || obj.CompareTag("Passage"))
+				UnityEngine.Object.DestroyImmediate(obj);
+		}
+		LoadMap();
+		UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+	}
+
+	/// <summary>
 	/// Static constructor that is automatically called after the editor loads.
 	/// </summary>
 	[MenuItem("Tools/Pøiprav scénu %#Q")]
@@ -214,13 +230,9 @@ public static class sceneSetup
 		ValidateScene();
 		DeleteObjects();
 		LoadMap();
-		CollectSounds();
-		AcousticGeometryBuilder.Build();
-	}
-
-	private static void CollectSounds()
-	{
+		LoopSmoother.SmoothLoops();
 		SoundLoader.LoadSoundFiles();
+		AcousticGeometryBuilder.Build();
 	}
 
 	private static void ValidateScene()
@@ -253,8 +265,12 @@ public static class sceneSetup
 	[MenuItem("Tools/Smaž všechny objekty")]
 	private static void DeleteObjects()
 	{
+		Log("Mažu objekty");
+
 		GameObject[] objects = SceneManager.GetActiveScene().GetRootGameObjects();
 		foreach (GameObject obj in objects)
 			UnityEngine.Object.DestroyImmediate(obj);  // Use DestroyImmediate because we are in the editor
+
+		Log("Hotovo");
 	}
 }

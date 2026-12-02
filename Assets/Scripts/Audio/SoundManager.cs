@@ -341,7 +341,7 @@ namespace Game.Audio
 			source.name = description ?? "sound";
 			source.transform.position = position;
 			AudioClip clip = Sounds.GetClip(soundName);
-			source.clip = loop ? SpatialAudio.MakeSeamless(clip) : SpatialAudio.AddReflectionTail(clip);
+			source.clip = loop ? clip : SpatialAudio.AddReflectionTail(clip);
 			source.spatialBlend = 1; // Full surround sound
 			source.spatialize = true;
 			// Filters on the source, such as the door transmission, then act on its reflections too.

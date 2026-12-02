@@ -1,6 +1,4 @@
-﻿using Assets.Scripts;
-
-using Game;
+﻿using Game;
 
 using System.Collections.Generic;
 using System.IO;
@@ -21,15 +19,24 @@ namespace Assets.Editor
 			".ogg"
 		};
 
+		private static void Log(string message)
+		{
+			ScreenReader.Speak(message, false);
+			FileLogger.LogMessage(message);
+		}
+
 		public static void LoadSoundFiles()
 		{
+			Log("Načítám zvuky");
+
 			string soundDirectoryPath = "Assets/Resources/" + MainScript.SoundPath;
 			List<string> soundNames = FindSoundFiles(soundDirectoryPath);
 			string soundListPath = soundDirectoryPath + "/soundlist.txt";
 			string content = string.Join("\n", soundNames);
 			content = content.Replace("\\", "/");
 			File.WriteAllText(soundListPath, content);
-			ScreenReader.Speak("Seznam zvuků vytvořen");
+
+			Log("Hotovo");
 		}
 
 		private static List<string> FindSoundFiles(string path)
