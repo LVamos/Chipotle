@@ -59,6 +59,12 @@ namespace Game
 		public static float BeaconVolume = 1;
 		public static float BeaconReverbLevel = 1 / 3f;
 		public static int MaxReverbs = 18;
+
+		/// <summary>
+		/// Distance in meters beyond which a loop in another zone than the listener plays without its own reverb.
+		/// </summary>
+		public static float LoopReverbMaxDistance = 20;
+
 		public static float FootStepHeight = .1f;
 		public static float FootStepDistance = .35f;
 		public static float ListenerHeight = 2;

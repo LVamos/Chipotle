@@ -214,9 +214,10 @@ namespace Game.Audio
 		/// Keeps the reflections in step with the source: none for 2D sounds, and distance attenuation from the game's rolloff curve
 		/// where the game shapes it (portals, ambient loops, beacons), physically based otherwise.
 		/// </summary>
-		public static void Sync(AudioSource source, SteamAudioSource steam)
+		/// <param name="reverb">False turns the reflections off, e.g. for a distant loop or a virtual voice</param>
+		public static void Sync(AudioSource source, SteamAudioSource steam, bool reverb = true)
 		{
-			bool reflections = source.spatialize && !_placedByGame.Contains(steam);
+			bool reflections = reverb && source.spatialize && !_placedByGame.Contains(steam);
 			if (steam.reflections != reflections)
 				steam.reflections = reflections;
 

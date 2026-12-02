@@ -1,6 +1,7 @@
 ﻿
 using Game;
 using Game.Audio;
+using Game.Terrain;
 
 using SteamAudio;
 
@@ -278,13 +279,15 @@ namespace Assets.Scripts.Audio
 
 				if (!source.isPlaying)
 				{
+					_distantLoops.Remove(source);
 					Sleep(source);
 					sourcesToRemove.Add(source);
 					_pool.Add(source);
 					continue;
 				}
 
-				SpatialAudio.Sync(source, _steamSources[source]);
+				bool distant = UpdateDistantLoop(source, listener);
+				SpatialAudio.Sync(source, _steamSources[source], !distant && !source.isVirtual);
 			}
 
 			foreach (AudioSource source in sourcesToRemove)
@@ -306,6 +309,52 @@ namespace Assets.Scripts.Audio
 			_doorTransmission.Update(_playingSources);
 			LimitReverbs();
 			LogPlayingSounds();
+		}
+
+		/// <summary>
+		/// Loops in another zone farther than <see cref="Settings.LoopReverbMaxDistance"/>. Their reverb reaches the listener only through
+		/// passages and is not heard, yet it would take the audio thread as much time as the reverb of a near loop.
+		/// </summary>
+		private readonly HashSet<AudioSource> _distantLoops = new();
+
+		/// <summary>
+		/// How much nearer than <see cref="Settings.LoopReverbMaxDistance"/> a distant loop must come to get its reverb back, in meters.
+		/// </summary>
+		private const float _distantLoopHysteresis = 2;
+
+		/// <summary>
+		/// Whether the source plays without its reverb for now: a loop far away in another zone, or a voice Unity made virtual.
+		/// </summary>
+		/// <remarks>A virtual voice is not heard, yet with reflections on it took the audio thread most of its time.</remarks>
+		public bool IsReverbHeld(AudioSource source) => source.isVirtual || _distantLoops.Contains(source);
+
+		/// <summary>
+		/// Decides whether the source is a distant loop. A loop that comes near goes dry until Steam Audio simulates its reverb where it is.
+		/// </summary>
+		private bool UpdateDistantLoop(AudioSource source, Vector3? listener)
+		{
+			bool wasDistant = _distantLoops.Contains(source);
+			bool distant = source.loop && listener != null && !_doorTransmission.IsRadiator(source) && IsDistant(source.transform.position, listener.Value, wasDistant);
+			if (distant)
+				_distantLoops.Add(source);
+			else if (wasDistant)
+			{
+				_distantLoops.Remove(source);
+				_steamSources[source].reflectionsMixLevel = 0;
+				_staleLoops.Add(source);
+				Simulate(source);
+			}
+			return distant;
+		}
+
+		private static bool IsDistant(Vector3 position, Vector3 listener, bool wasDistant)
+		{
+			float limit = Settings.LoopReverbMaxDistance - (wasDistant ? _distantLoopHysteresis : 0);
+			if (Vector3.Distance(position, listener) <= limit)
+				return false;
+
+			Zone zone = World.GetZone(new Vector2(position.x, position.z));
+			return zone == null || zone != World.GetZone(new Vector2(listener.x, listener.z));
 		}
 
 		/// <summary>

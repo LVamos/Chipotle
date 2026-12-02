@@ -211,7 +211,7 @@ namespace Assets.Scripts.Audio
 				return false;
 
 			SteamAudioSource steam = _pool.GetSteamAudio(source);
-			if (!steam.reflections || SpatialAudio.IsPlacedByGame(steam))
+			if ((!steam.reflections && !_pool.IsReverbHeld(source)) || SpatialAudio.IsPlacedByGame(steam))
 				return false;
 
 			Vector3 position = source.transform.position;
