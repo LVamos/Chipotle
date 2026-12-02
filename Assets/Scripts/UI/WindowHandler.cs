@@ -116,6 +116,12 @@ namespace Game.UI
 		{
 			ScreenReader.Speak("Restartuju hru");
 			Sounds.StopAllSounds(0);
+#if UNITY_EDITOR
+			Game.Entities.Items.ItemFactory.Init(true);
+			int newSounds = Sounds.LoadClips(true);
+			if (newSounds > 0)
+				Logger.LogInfo("Načteny nové zvuky", newSounds.ToString());
+#endif
 			StartGame();
 		}
 

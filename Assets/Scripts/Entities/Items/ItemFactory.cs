@@ -103,10 +103,17 @@ namespace Game.Entities.Items
 		/// <summary>
 		/// Loads items from a YAML file.
 		/// </summary>
-		public static void Init()
+		/// <param name="fromDisk">In the editor, reads the file in Assets instead of the imported asset, so fresh edits count</param>
+		public static void Init(bool fromDisk = false)
 		{
 			YamlItemsModel items = null;
-			YamlHelper.LoadFromResources(MainScript.ItemsPath, out items);
+			if (fromDisk && Application.isEditor)
+				YamlHelper.LoadFromFile(System.IO.Path.Combine(Application.dataPath, "Resources", MainScript.ItemsPath + ".yaml"), out items);
+			else
+				YamlHelper.LoadFromResources(MainScript.ItemsPath, out items);
+
+			_types.Clear();
+			_itemParameters.Clear();
 			foreach (YamlItemModel item in items.Items)
 			{
 				if (string.IsNullOrWhiteSpace(item.Type))

@@ -134,15 +134,26 @@ namespace Game.Audio
 		}
 
 		/// <summary>
-		/// Loads sound files into memory.
+		/// Loads sound files into memory; sounds loaded before are kept.
 		/// </summary>
-		public static void LoadClips()
+		/// <param name="fromDisk">In the editor, finds the sound files in Assets and imports the new ones, so they play without a new sound list</param>
+		/// <returns>Number of newly loaded sounds</returns>
+		public static int LoadClips(bool fromDisk = false)
 		{
-			string soundListPath = Path.Combine(MainScript.SoundPath, "soundList").Replace("\\", "/");
-			TextAsset soundList = Resources.Load<TextAsset>(soundListPath);
-			List<string> files = soundList.text.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
-				.ToList();
+			List<string> files;
+#if UNITY_EDITOR
+			if (fromDisk)
+				files = FindAndImportSoundFiles();
+			else
+#endif
+			{
+				string soundListPath = Path.Combine(MainScript.SoundPath, "soundList").Replace("\\", "/");
+				files = Resources.Load<TextAsset>(soundListPath).text.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
+					.ToList();
+			}
+			int loaded = 0;
 			HashSet<string> usedNames = new();
+			HashSet<string> doneNames = new();
 
 			foreach (string path in files)
 			{
@@ -155,19 +166,58 @@ namespace Game.Audio
 					throw new($"Invalid file name: {path}.");
 
 				string shortName = nameParts[0].ToLower();
+				if (!doneNames.Add(shortName))
+					continue;
 
 				if (!_clips.TryGetValue(shortName, out ClipInfo info))
 				{
 					info = new ClipInfo(shortName);
 					_clips[shortName] = info;
-
-					string[] sounds = files
-					.Where(f => Path.GetFileNameWithoutExtension(f).ToLower().StartsWith(shortName + " "))
-						.ToArray();
-					info.LoadClips(sounds);
 				}
+
+				string[] sounds = files
+					.Where(f => Path.GetFileNameWithoutExtension(f).ToLower().StartsWith(shortName + " "))
+					.ToArray();
+				loaded += info.LoadClips(sounds);
 			}
+			return loaded;
 		}
+
+#if UNITY_EDITOR
+		private static readonly HashSet<string> _soundExtensions = new(StringComparer.OrdinalIgnoreCase) { ".wav", ".flac", ".mp3", ".ogg" };
+
+		/// <summary>
+		/// Returns the sound files in the sound folder as paths in Resources without extension.
+		/// Files Unity has not imported yet are imported uncompressed and loaded whole, like the other sounds.
+		/// </summary>
+		private static List<string> FindAndImportSoundFiles()
+		{
+			string folder = "Assets/Resources/" + MainScript.SoundPath;
+			List<string> result = new();
+			foreach (string file in Directory.EnumerateFiles(folder, "*.*", SearchOption.AllDirectories))
+			{
+				if (!_soundExtensions.Contains(Path.GetExtension(file)))
+					continue;
+
+				string assetPath = file.Replace('\\', '/');
+				if (UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(assetPath) == null)
+					UnityEditor.AssetDatabase.ImportAsset(assetPath, UnityEditor.ImportAssetOptions.ForceSynchronousImport);
+				if (UnityEditor.AssetImporter.GetAtPath(assetPath) is UnityEditor.AudioImporter importer
+					&& importer.defaultSampleSettings.compressionFormat != AudioCompressionFormat.PCM)
+				{
+					UnityEditor.AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+					settings.compressionFormat = AudioCompressionFormat.PCM;
+					settings.loadType = AudioClipLoadType.DecompressOnLoad;
+					importer.defaultSampleSettings = settings;
+					importer.SaveAndReimport();
+				}
+
+				string relative = assetPath.Substring("Assets/Resources/".Length);
+				result.Add(Path.ChangeExtension(relative, null).Replace('\\', '/'));
+			}
+			return result;
+		}
+#endif
 
 		private static float? _volumeBackup;
 		public static void Mute(float duration = .5f) => _soundManager?.Mute(duration);

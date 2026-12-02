@@ -51,20 +51,28 @@ namespace Game.Audio
 		/// <summary>
 		/// Loads the sounds into memory.
 		/// </summary>
-		/// <param name="pathes">Pathes to the sound files</param>
-		public void LoadClips(string[] pathes)
+		/// <param name="pathes">Pathes to the sound files; those already loaded are skipped</param>
+		/// <returns>Number of newly loaded sounds</returns>
+		public int LoadClips(string[] pathes)
 		{
-			// Load the files into memory.
+			int loaded = 0;
 			foreach (string path in pathes)
 			{
 				string finalPath = ProcessPath(path);
+				if (!_loadedPaths.Add(finalPath))
+					continue;
+
 				AudioClip clip = Resources.Load<AudioClip>(finalPath)
 					?? throw new InvalidOperationException("Unable to load the clip");
 				if (clip.loadState != AudioDataLoadState.Loaded)
 					clip.LoadAudioData();
 				_clips.Add(clip);
+				loaded++;
 			}
+			return loaded;
 		}
+
+		private readonly HashSet<string> _loadedPaths = new();
 
 		/// <summary>
 		/// Name of the file without extension
